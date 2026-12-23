@@ -95,6 +95,23 @@ impl ApplicationHandler for App {
                 println!("Closed window");
                 event_loop.exit();
             }
+            // If an error occurs, you can replace Resized with SurfaceResized
+            // Although this may not be one of the main reasons
+            WindowEvent::Resized(size) if size.width != 0 && size.height != 0 => {
+                if let (Some(gl), Some(gl_surface), Some(gl_context)) = 
+                (&self.gl, &self.gl_surface, &self.gl_context)
+                {
+                    gl_surface.resize(
+                        gl_context,
+                        NonZeroU32::new(size.width).unwrap(),
+                        NonZeroU32::new(size.height).unwrap(),
+                    );
+
+                    unsafe {
+                        gl.viewport(0, 0, size.width as i32, size.height as i32);
+                    }
+                }
+            }
             WindowEvent::RedrawRequested => {
                 if let (Some(gl), Some(gl_surface), Some(gl_context)) = 
                 (&self.gl, &self.gl_surface, &self.gl_context) {
