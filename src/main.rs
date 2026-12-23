@@ -1,15 +1,15 @@
+use glow::*;
+
+use winit::{application::ApplicationHandler, raw_window_handle::HasWindowHandle};
 use winit::event::WindowEvent;
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::window::{Window, WindowId};
-use winit::{application::ApplicationHandler, raw_window_handle::HasWindowHandle};
-
-use glow::*;
 
 use glutin::{
     config::{ConfigTemplateBuilder, GlConfig},
-    context::{ContextAttributesBuilder, NotCurrentGlContext},
+    context::{ContextAttributesBuilder, NotCurrentGlContext, PossiblyCurrentContext},
     display::{GetGlDisplay, GlDisplay},
-    surface::{GlSurface, SwapInterval},
+    surface::{Surface, WindowSurface, GlSurface, SwapInterval},
 };
 
 use glutin_winit::{DisplayBuilder, GlWindow};
@@ -17,14 +17,17 @@ use std::num::NonZeroU32;
 
 #[derive(Default)]
 struct App {
-    _window: Option<Window>,
+    window: Option<Window>,
+    gl: Option<Context>,
+    gl_surface: Option<Surface<WindowSurface>>,
+    gl_context: Option<PossiblyCurrentContext>,
 }
 
 impl ApplicationHandler for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         let window_builder = winit::window::Window::default_attributes()
-            .with_title("Example Window")
-            .with_inner_size(winit::dpi::LogicalSize::new(850, 600));
+            .with_title("Example")
+            .with_inner_size(winit::dpi::LogicalSize::new(600, 400));
 
         let template = ConfigTemplateBuilder::new();
 
@@ -67,13 +70,18 @@ impl ApplicationHandler for App {
 
         let gl_context = not_current_gl_context.make_current(&gl_surface).unwrap();
 
-        let _gl = unsafe {
-            glow::Context::from_loader_function_cstr(|s| gl_display.get_proc_address(s));
+        let gl = unsafe {
+            glow::Context::from_loader_function_cstr(|s| gl_display.get_proc_address(s))
         };
 
         gl_surface
             .set_swap_interval(&gl_context, SwapInterval::Wait(NonZeroU32::new(1).unwrap()))
             .unwrap();
+
+        self.window = Some(window);
+        self.gl = Some(gl);
+        self.gl_context = Some(gl_context);
+        self.gl_surface = Some(gl_surface);
     }
 
     fn window_event(
@@ -87,7 +95,16 @@ impl ApplicationHandler for App {
                 println!("Closed window");
                 event_loop.exit();
             }
-            WindowEvent::RedrawRequested => {}
+            WindowEvent::RedrawRequested => {
+                if let (Some(gl), Some(gl_surface), Some(gl_context)) = 
+                (&self.gl, &self.gl_surface, &self.gl_context) {
+                    unsafe {
+                        gl.clear_color(1.0, 1.0, 1.0, 1.0);
+                        gl.clear(glow::COLOR_BUFFER_BIT);
+                        gl_surface.swap_buffers(&gl_context).unwrap();
+                    }
+                }
+            }
             _ => (),
         }
     }
