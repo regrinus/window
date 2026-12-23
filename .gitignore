@@ -1,1 +1,6 @@
 /target
+
+# folders that can be created by code editors
+/.vscode
+/.zed
+/.idea
