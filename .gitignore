@@ -1,6 +1,17 @@
+# When you run code using `cargo`, it automatically creates a `target/` directory. 
+# This directory is unnecessary—a fact that will be especially 
+# clear to anyone who has ever written their own version control 
+# system (VCS) and had to configure it to ignore certain files.
 /target
+
+# i hope that this decision will not be made here
+/.ssh
 
 # folders that can be created by code editors
 /.vscode
 /.zed
 /.idea
+/.helix
+
+# if you are using macOS
+.DS_Store
