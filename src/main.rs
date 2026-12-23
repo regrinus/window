@@ -95,8 +95,8 @@ impl ApplicationHandler for App {
                 println!("Closed window");
                 event_loop.exit();
             }
-            // If an error occurs, you can replace Resized with SurfaceResized
-            // Although this may not be one of the main reasons
+            /* If an error occurs, you can replace Resized with SurfaceResized,
+               Although this may not be one of the main reasons. */
             WindowEvent::Resized(size) if size.width != 0 && size.height != 0 => {
                 if let (Some(gl), Some(gl_surface), Some(gl_context)) = 
                 (&self.gl, &self.gl_surface, &self.gl_context)
