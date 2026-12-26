@@ -1,9 +1,12 @@
 use glow::*;
 
-use winit::event::WindowEvent;
-use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
-use winit::window::{Window, WindowId};
-use winit::{application::ApplicationHandler, raw_window_handle::HasWindowHandle};
+use winit::{
+    application::ApplicationHandler,
+    event::WindowEvent,
+    event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
+    window::{Window, WindowId},
+    raw_window_handle::HasWindowHandle,
+};
 
 use glutin::{
     config::{ConfigTemplateBuilder, GlConfig},
